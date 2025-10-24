@@ -1,5 +1,5 @@
 {
-  "version": "2.0",
+  "version": "2.3",
   "usuarios": {
     "27995165606": {
       "nome": "João Silva",
@@ -36,8 +36,15 @@
       ]
     }
   },
+  "planos": {
+    "VIP Basic": { "valor": 197.00, "dias_validade": 30, "trial": 0 },
+    "VIP Gold": { "valor": 297.00, "dias_validade": 30, "trial": 0 },
+    "VIP Platinum": { "valor": 497.00, "dias_validade": 30, "trial": 0 },
+    "VIP Trial": { "valor": 0.00, "dias_validade": 7, "trial": 7 }
+  },
   "configuracoes": {
     "dias_alerta_expiracao": 7,
-    "dias_alerta_cobranca": 3
+    "dias_alerta_cobranca": 3,
+    "telefones_trial": {}
   }
 }
