@@ -1,0 +1,43 @@
+{
+  "version": "2.0",
+  "usuarios": {
+    "27995165606": {
+      "nome": "João Silva",
+      "email": "joao@email.com",
+      "plano": "VIP Gold",
+      "status": "ativo",
+      "data_ativacao": "2024-01-15",
+      "data_expiracao": "2024-02-15",
+      "valor_mensal": 297.00,
+      "telefone": "27995165606",
+      "historico_pagamentos": [
+        {
+          "data": "2024-01-15",
+          "valor": 297.00,
+          "status": "pago"
+        }
+      ]
+    },
+    "27998887777": {
+      "nome": "Maria Santos",
+      "email": "maria@email.com",
+      "plano": "VIP Platinum",
+      "status": "ativo",
+      "data_ativacao": "2024-01-20",
+      "data_expiracao": "2024-02-20",
+      "valor_mensal": 497.00,
+      "telefone": "27998887777",
+      "historico_pagamentos": [
+        {
+          "data": "2024-01-20",
+          "valor": 497.00,
+          "status": "pago"
+        }
+      ]
+    }
+  },
+  "configuracoes": {
+    "dias_alerta_expiracao": 7,
+    "dias_alerta_cobranca": 3
+  }
+}

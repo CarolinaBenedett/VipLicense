@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Licenças - Painel Admin</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/flag-icon-css/3.5.0/css/flag-icon.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <header class="header">
+            <h1>🚀 SISTEMA DE LICENÇAS</h1>
+            <div class="header-actions">
+                <button id="btnNovoUsuario" class="btn btn-primary">➕ Novo Usuário</button>
+                <button id="btnGerenciarPlanos" class="btn btn-info">📋 Gerenciar Planos</button>
+                <button id="btnBackup" class="btn btn-secondary">💾 Backup</button>
+                <button id="btnRelatorio" class="btn btn-success">📊 Relatório</button>
+            </div>
+        </header>
+
+        <!-- DASHBOARD -->
+        <section class="dashboard">
+            <div class="metric-card">
+                <h3>👥 Usuários Ativos</h3>
+                <span id="totalAtivos" class="metric-value">0</span>
+            </div>
+            <div class="metric-card">
+                <h3>💰 Receita Mensal</h3>
+                <span id="receitaMensal" class="metric-value">R$ 0,00</span>
+            </div>
+            <div class="metric-card">
+                <h3>⏸️ Desativados</h3>
+                <span id="desativados" class="metric-value warning">0</span>
+            </div>
+            <div class="metric-card">
+                <h3>⚠️ Expirando (7 dias)</h3>
+                <span id="expirando" class="metric-value danger">0</span>
+            </div>
+        </section>
+
+        <!-- ALERTAS -->
+        <section id="alertSection" class="alerts" style="display: none;">
+            <div class="alert alert-warning">
+                <span id="alertText"></span>
+            </div>
+        </section>
+
+        <!-- BARRA DE CONTROLES -->
+        <section class="controls">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="🔍 Buscar por nome, telefone ou email...">
+            </div>
+<select id="statusFilter">
+    <option value="all">Todos os Status</option>
+    <option value="ativo">Ativos</option>
+    <option value="desativado">Desativados</option>
+    <option value="expirado">Expirados</option>
+    <option value="trial">🎯 Trial</option>
+    <option value="proximo_vencer">⚠️ Próximos a Vencer (5 dias)</option>
+</select>
+                <button id="btnExportExcel" class="btn btn-info">📈 Exportar Excel</button>
+            </div>
+        </section>
+
+        <!-- TABELA DE USUÁRIOS -->
+        <section class="users-table">
+            <table id="usersTable">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Telefone/WhatsApp</th>
+                        <th>Plano</th>
+                        <th>Status</th>
+                        <th>Expiração</th>
+                        <th>Valor</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="usersTableBody">
+                    <!-- Dados carregados via JavaScript -->
+                </tbody>
+            </table>
+        </section>
+    </div>
+
+    <!-- MODAL NOVO USUÁRIO -->
+    <div id="userModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">➕ Novo Usuário</h2>
+                <span class="close">&times;</span>
+            </div>
+            <form id="userForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="nome">Nome Completo *</label>
+                        <input type="text" id="nome" name="nome" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="pais">País *</label>
+                        <div class="pais-select-wrapper">
+                            <select id="pais" name="pais" required>
+                                <option value="55" data-flag="br">🇧🇷 Brasil (+55)</option>
+                                <option value="1" data-flag="us">🇺🇸 EUA (+1)</option>
+                                <option value="54" data-flag="ar">🇦🇷 Argentina (+54)</option>
+                                <option value="351" data-flag="pt">🇵🇹 Portugal (+351)</option>
+                                <option value="34" data-flag="es">🇪🇸 Espanha (+34)</option>
+                                <option value="39" data-flag="it">🇮🇹 Itália (+39)</option>
+                                <option value="49" data-flag="de">🇩🇪 Alemanha (+49)</option>
+                                <option value="33" data-flag="fr">🇫🇷 França (+33)</option>
+                                <option value="44" data-flag="gb">🇬🇧 Reino Unido (+44)</option>
+                                <option value="52" data-flag="mx">🇲🇽 México (+52)</option>
+                                <option value="51" data-flag="pe">🇵🇪 Peru (+51)</option>
+                                <option value="56" data-flag="cl">🇨🇱 Chile (+56)</option>
+                                <option value="598" data-flag="uy">🇺🇾 Uruguai (+598)</option>
+                                <option value="57" data-flag="co">🇨🇴 Colômbia (+57)</option>
+                                <option value="593" data-flag="ec">🇪🇨 Equador (+593)</option>
+                                <option value="595" data-flag="py">🇵🇾 Paraguai (+595)</option>
+                                <option value="591" data-flag="bo">🇧🇴 Bolívia (+591)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="telefone">Telefone/WhatsApp *</label>
+                        <input type="text" id="telefone" name="telefone" required placeholder="DDD + Número (ex: 11999999999)">
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email">
+                    </div>
+                    <div class="form-group">
+                        <label for="plano">Plano *</label>
+                        <select id="plano" name="plano" required>
+                            <!-- Planos carregados via JavaScript -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="data_ativacao">Data Ativação *</label>
+                        <input type="date" id="data_ativacao" name="data_ativacao" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="data_expiracao">Data Expiração *</label>
+                        <input type="date" id="data_expiracao" name="data_expiracao" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="valor_mensal">Valor Mensal *</label>
+                        <input type="number" id="valor_mensal" name="valor_mensal" step="0.01" required>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" id="btnCancel" class="btn btn-secondary">Cancelar</button>
+                    <button type="submit" id="btnSave" class="btn btn-primary">Salvar Usuário</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL GERENCIAR PLANOS -->
+    <div id="planosModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📋 Gerenciar Planos</h2>
+                <span class="close close-planos">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="planos-header">
+                    <button id="btnNovoPlano" class="btn btn-primary">➕ Novo Plano</button>
+                </div>
+                <div class="planos-list" id="planosList">
+                    <!-- Lista de planos carregada via JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL EDITAR PLANO -->
+    <div id="editarPlanoModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="editarPlanoTitle">✏️ Editar Plano</h2>
+                <span class="close close-editar-plano">&times;</span>
+            </div>
+            <form id="editarPlanoForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="planoNome">Nome do Plano *</label>
+                        <input type="text" id="planoNome" name="planoNome" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="planoValor">Valor Mensal (R$) *</label>
+                        <input type="number" id="planoValor" name="planoValor" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="planoDias">Dias de Validade *</label>
+                        <input type="number" id="planoDias" name="planoDias" required min="1" value="30">
+                    </div>
+                    <div class="form-group">
+                        <label for="planoTrial">Dias de Trial (opcional)</label>
+                        <input type="number" id="planoTrial" name="planoTrial" min="0" value="0" placeholder="0 para não trial">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" id="btnCancelPlano" class="btn btn-secondary">Cancelar</button>
+                    <button type="submit" id="btnSavePlano" class="btn btn-primary">Salvar Plano</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
